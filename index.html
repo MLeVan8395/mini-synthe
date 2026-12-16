@@ -24,6 +24,10 @@ header{padding:20px 18px 6px;max-width:1240px;margin:0 auto}
 h1{font-size:clamp(22px,4vw,32px);margin:0 0 4px;letter-spacing:-.01em}
 h1 span{color:var(--osc)}
 .htop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.hbtns{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+#share{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+#share.ok{border-color:#7bd389;color:#7bd389}
+@media (max-width:640px){.hbtns{flex-direction:row;align-items:flex-start}}
 #install{background:var(--osc);color:#121419;border:0;border-radius:9px;padding:8px 12px;font:inherit;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
 .lead{color:var(--muted);margin:0;max-width:760px;line-height:1.45;font-size:15px}
 main{max-width:1240px;margin:0 auto;padding:10px 14px 30px}
@@ -177,7 +181,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 18px;color:var(--muted);font-siz
 </head>
 <body>
 <header>
-  <div class="htop"><h1>Mini-synthé <span>pédagogique</span></h1><button id="install" hidden>Installer l'appli</button></div>
+  <div class="htop"><h1>Mini-synthé <span>pédagogique</span></h1><div class="hbtns"><button id="share" type="button" title="https://mlevan8395.github.io/mini-synthe/">🔗 Partager l'appli</button><button id="install" hidden>Installer l'appli</button></div></div>
   <p class="lead">Suis le parcours du son : une <b>source</b> (oscillateur, bruit) produit un son riche, le <b>filtre</b> le sculpte, l'<b>ampli</b> lui donne sa forme dans le temps, puis les <b>effets</b> l'habillent. Joue sur le clavier en bas et observe l'écran.</p>
 </header>
 <div class="midibar"><button id="midiBtn" type="button">🎹 Clavier MIDI</button><button id="midiLearn" type="button" hidden>Apprendre un bouton</button><span id="midiStat"></span><span id="midiHint"></span><span id="midiMap"></span></div>
@@ -449,7 +453,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 18px;color:var(--muted);font-siz
     </section>
   </div>
 </main>
-<footer><p>Mini-synthé pédagogique · © 2026 Mickael Le Van – tous droits réservés (reproduction et usage commercial interdits) · aucune donnée collectée. Au casque, c'est encore mieux.</p></footer>
+<footer><p>Mini-synthé pédagogique · © 2026 Mickael Le Van – tous droits réservés (reproduction et usage commercial interdits) · aucune donnée collectée. Au casque, c'est encore mieux.</p><p>Lien à partager : <a href="https://mlevan8395.github.io/mini-synthe/">https://mlevan8395.github.io/mini-synthe/</a></p></footer>
 
 <div class="kbwrap">
   <div class="kbbar">
@@ -1270,6 +1274,13 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeMenu(); if(M
 window.addEventListener('scroll',()=>{ if(performance.now()-menuOpenedAt>400) closeMenu(); },{passive:true});
 
 midiRenderMap(); if(!navigator.requestMIDIAccess){ const b=document.getElementById('midiBtn'); b.disabled=true; b.textContent='🎹 MIDI indisponible ici'; document.getElementById('midiStat').textContent='(iPad, iPhone et Safari ne gèrent pas le MIDI : utilise Chrome ou Edge, ou une tablette Android)'; } else if(MIDIK.on) midiEnable();
+
+/* partager l'appli */
+const SHARE_URL='https://mlevan8395.github.io/mini-synthe/';
+document.getElementById('share').onclick=async()=>{ const b=document.getElementById('share');
+  if(navigator.share){ try{ await navigator.share({title:'Mini-synthé pédagogique',text:'Mini-synthé pédagogique : comprendre la synthèse soustractive en jouant (oscillateur, filtre, enveloppes, LFO, effets)',url:SHARE_URL}); return; }catch(e){ if(e.name==='AbortError') return; } }
+  try{ await navigator.clipboard.writeText(SHARE_URL); b.textContent='✓ Lien copié'; }catch(e){ prompt('Copie ce lien :',SHARE_URL); return; }
+  b.classList.add('ok'); setTimeout(()=>{ b.textContent="🔗 Partager l'appli"; b.classList.remove('ok'); },2000); };
 </script>
 </body>
 </html>
