@@ -116,6 +116,11 @@ details.help b{color:var(--text)}
 .key.down{background:var(--osc)!important;color:#121419}
 .key .ck{font-family:var(--mono);font-size:10px;opacity:.55;margin-bottom:2px}
 .key .nm{font-weight:600}
+.keyboard.cont{cursor:crosshair}
+.keyboard.cont .key{cursor:crosshair}
+.contline{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--osc);box-shadow:0 0 10px var(--osc);z-index:5;pointer-events:none;border-radius:2px}
+.kbbar button:disabled{opacity:.4;cursor:default}
+.readout .ct{font-size:13px;color:var(--osc)}
 /* volets */
 .foldable{cursor:pointer;user-select:none}
 .foldable::after{content:'▾';margin-left:auto;color:var(--muted);font-size:14px;transition:transform .2s}
@@ -452,6 +457,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 18px;color:var(--muted);font-siz
     <span id="octLbl"></span>
     <button id="octUp" aria-label="Octave plus aiguë">Oct. ▶</button>
     <button id="holdBtn" aria-pressed="false">Tenir les notes</button>
+    <button id="contBtn" aria-pressed="false" title="Glisse le doigt : la hauteur change sans palier, comme un glissando au violon ou à la guitare fretless">〰 Mode continu</button>
     <span class="hint">Clavier d'ordinateur : Q S D F G H J K (+ Z E T Y U) · W / X = octave</span>
   </div>
   <div class="keyboard" id="keyboard" aria-label="Clavier de piano"></div>
@@ -677,6 +683,11 @@ class Voice{
     dt.setValueAtTime(0,t); dt.linearRampToValueAtTime(c,t+F.a); dt.linearRampToValueAtTime(c*F.s,t+F.a+F.d);
     this.osc.start(t); this.ns.start(t, Math.random()*1.5);
     this.osc.onended=()=>this.cleanup();
+  }
+  // mode continu : la hauteur suit le doigt (midi peut être fractionnaire : 69,5 = un quart de ton au-dessus du La3)
+  setPitch(m){
+    this.freq=mtof(m); const f=P.wave==='drawbars'?this.freq/2:this.freq;
+    this.osc.frequency.setTargetAtTime(f,ctx.currentTime,0.008);
   }
   release(fast){
     if(this.released) return;
@@ -921,6 +932,41 @@ function buildKeyboard(){
 function setKeyDown(m,on){ const k=kb.querySelector(`[data-midi="${m}"]`); if(k) k.classList.toggle('down',on); }
 const ptrs=new Map();
 const keyAt=(x,y)=>{ const el=document.elementFromPoint(x,y); const k=el&&el.closest('.key'); return k?+k.dataset.midi:null; };
+/* --- mode continu : la position du doigt donne une hauteur sans palier ---
+   Le centre de chaque touche blanche correspond exactement à sa note ; entre deux centres, la hauteur glisse
+   régulièrement (au milieu de Do et Ré, on entend Do♯ ; au milieu de Mi et Fa, Mi + un quart de ton). */
+let cont=false; try{ cont=localStorage.getItem('mini-synthe-continu')==='1'; }catch(e){}
+const contPtrs=new Map();
+function pitchAt(x){
+  const r=kb.getBoundingClientRect(), wh=[]; for(let m=base;m<=base+12*nOct;m++) if(![1,3,6,8,10].includes(m%12)) wh.push(m);
+  const n=wh.length, u=(x-r.left)/(r.width/n)-0.5, i=Math.max(0,Math.min(n-2,Math.floor(u)));
+  return Math.max(base-1,Math.min(base+12*nOct+1, wh[i]+(wh[i+1]-wh[i])*(u-i)));
+}
+function contLine(id,x){ let l=kb.querySelector(`.contline[data-p="${id}"]`); if(x==null){ if(l) l.remove(); return; }
+  if(!l){ l=document.createElement('div'); l.className='contline'; l.dataset.p=id; kb.appendChild(l); } l.style.left=(x-kb.getBoundingClientRect().left)+'px'; }
+function showCont(m){
+  const n=Math.round(m), c=Math.round((m-n)*100), f=mtof(m)*Math.pow(2,P.detune/1200);
+  readout.innerHTML=`Note : <b>${noteName(n)}</b> <span class="ct">${c===0?'juste':(c>0?'+':'−')+Math.abs(c)+' cents'}</span> · ${f.toLocaleString('fr-FR',{maximumFractionDigits:1})} Hz`;
+}
+function contMove(id,x){ const st=contPtrs.get(id); if(!st) return; const m=pitchAt(x), n=Math.round(m);
+  st.v.setPitch(m); if(n!==st.n){ setKeyDown(st.n,false); setKeyDown(n,true); st.n=n; } contLine(id,x); showCont(m); }
+function contOff(id){ const st=contPtrs.get(id); if(!st) return; st.v.release(false); setKeyDown(st.n,false); contPtrs.delete(id); contLine(id,null); }
+function setCont(on){
+  cont=on; try{ localStorage.setItem('mini-synthe-continu',on?'1':'0'); }catch(e){}
+  [...contPtrs.keys()].forEach(contOff); [...ptrs.values()].forEach(noteOff); ptrs.clear();
+  if(on&&hold) holdBtn.click();
+  contBtn.classList.toggle('on',on); contBtn.setAttribute('aria-pressed',on); holdBtn.disabled=on; kb.classList.toggle('cont',on);
+}
+kb.addEventListener('pointerdown',e=>{
+  if(!cont) return; e.preventDefault(); e.stopImmediatePropagation(); try{ kb.setPointerCapture(e.pointerId); }catch(_){}
+  startAudio(); const m=pitchAt(e.clientX), n=Math.round(m);
+  const alive=voices.filter(v=>!v.released); if(alive.length>=10) alive[0].release(true);
+  const v=new Voice(n); v.setPitch(m); voices.push(v); lastVoice=v; contPtrs.set(e.pointerId,{v,n});
+  setKeyDown(n,true); contLine(e.pointerId,e.clientX); showCont(m);
+});
+kb.addEventListener('pointermove',e=>{ if(cont&&contPtrs.has(e.pointerId)){ e.stopImmediatePropagation(); contMove(e.pointerId,e.clientX); } });
+['pointerup','pointercancel'].forEach(ev=>window.addEventListener(ev,e=>contOff(e.pointerId)));
+
 kb.addEventListener('pointerdown',e=>{
   e.preventDefault(); const m=keyAt(e.clientX,e.clientY); if(m==null) return;
   if(hold){ active.has(m)?noteOff(m):noteOn(m); return; }
@@ -950,10 +996,13 @@ document.getElementById('octDown').onclick=()=>shiftOct(-1);
 document.getElementById('octUp').onclick=()=>shiftOct(1);
 const holdBtn=document.getElementById('holdBtn');
 holdBtn.onclick=()=>{ hold=!hold; holdBtn.classList.toggle('on',hold); holdBtn.setAttribute('aria-pressed',hold); if(!hold) [...active.keys()].forEach(noteOff); };
+const contBtn=document.getElementById('contBtn');
+contBtn.onclick=()=>setCont(!cont);
 let lastW=window.innerWidth;
 window.addEventListener('resize',()=>{ if((window.innerWidth<640)!==(lastW<640)) buildKeyboard(); lastW=window.innerWidth; });
 
 const readout=document.getElementById('readout');
+if(cont) setCont(true);
 function showNote(m){ const f=mtof(m)*Math.pow(2,P.detune/1200); readout.innerHTML=`Note : <b>${noteName(m)}</b> · ${f.toLocaleString('fr-FR',{maximumFractionDigits:1})} Hz`; }
 
 /* ================= DESSINS ================= */

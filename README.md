@@ -38,7 +38,7 @@ Chaque module a une explication **Comprendre** rédigée simplement. Chaque sect
 
 **16 sons de départ**, chacun avec une consigne d'écoute : son pur, orgue, orgue à tirettes, basse synthé, son pincé, cuivre, nappe (pad), nappe phaser, lead flanger, trémolo, lead saturé, basse wobble, sirène, ordinateur fou (trois sons pour découvrir le LFO), charleston (bruit seul), vent.
 
-**Jouer** : clavier à l'écran (au doigt ou à la souris, on peut glisser d'une touche à l'autre), ou clavier d'ordinateur AZERTY (Q S D F G H J K pour les touches blanches, Z E T Y U pour les noires, W / X pour changer d'octave). Le bouton **Tenir les notes** garde le son pendant qu'on manipule les réglages.
+**Jouer** : clavier à l'écran (au doigt ou à la souris, on peut glisser d'une touche à l'autre), ou clavier d'ordinateur AZERTY (Q S D F G H J K pour les touches blanches, Z E T Y U pour les noires, W / X pour changer d'octave). Le bouton **Tenir les notes** garde le son pendant qu'on manipule les réglages. Le bouton **〰 Mode continu** transforme le clavier en ruban : la hauteur suit le doigt sans palier (glissando, comme au violon ou à la guitare fretless) ; le centre de chaque touche reste sa vraie note, et l'écran affiche la note la plus proche avec l'écart en cents.
 
 ## Principes
 
