@@ -67,6 +67,8 @@ main{max-width:1240px;margin:0 auto;padding:10px 14px 30px}
 .tempobar .slider{flex:1;margin:0}
 .tapb{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;font:inherit;font-size:13px;padding:6px 12px;cursor:pointer;margin-bottom:1px}
 .tapb:active{border-color:var(--fx);color:var(--fx)}
+.bpmin{width:5.2ch;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;font:inherit;font-family:var(--mono);font-size:14px;padding:6px 6px;text-align:center;margin-bottom:1px}
+.bpmin:focus{outline:none;border-color:var(--fx)}
 .sl-top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:3px}
 .sl-top output{font-family:var(--mono);color:var(--c);font-size:12px}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;margin:0;touch-action:pan-y}
@@ -378,7 +380,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 18px;color:var(--muted);font-siz
         <button data-val="square"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 18 L2 6 L12 6 L12 18 L22 18 L22 6"/></svg>Carré</button>
         <button data-val="random"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 14 L6 14 L6 6 L10 6 L10 18 L14 18 L14 10 L18 10 L18 20 L22 20"/></svg>Hasard</button>
       </div>
-      <div class="tempobar"><div class="slider" data-path="tempo" data-label="Tempo (pour les réglages ♩ Tempo)" data-min="40" data-max="240" data-step="1" data-fmt="bpm"></div><button class="tapb" type="button" title="Tape au moins 3 fois en rythme">Tap</button></div>
+      <div class="tempobar"><div class="slider" data-path="tempo" data-label="Tempo (pour les réglages ♩ Tempo)" data-min="40" data-max="240" data-step="1" data-fmt="bpm"></div><input class="bpmin" type="text" inputmode="decimal" maxlength="5" aria-label="Tempo en BPM (tape la valeur puis Entrée)" title="Tape le tempo puis Entrée (décimales possibles : 92,5)"><button class="tapb" type="button" title="Tape au moins 3 fois en rythme">Tap</button></div>
       <div class="slider" data-path="mod.rate" data-sync="1" data-label="Vitesse" data-min="0.05" data-max="20" data-scale="log" data-fmt="modr"></div>
       <div class="slider" data-path="mod.depth" data-label="Profondeur" data-min="0" data-max="1" data-fmt="modd"></div>
       <details class="help"><summary>Comprendre</summary>
@@ -398,7 +400,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 18px;color:var(--muted);font-siz
     <section class="card wide" id="m-fx" style="--c:var(--fx)">
       <h2><span class="num">4</span> Effets</h2>
       <p class="sub">Le vibrato agit sur l'oscillateur ; les autres transforment le son déjà fabriqué, dans cet ordre : saturation → phaser → flanger → chorus → trémolo → delay. Touche un nom pour ouvrir ou fermer son volet.</p>
-      <div class="tempobar"><div class="slider" data-path="tempo" data-label="Tempo (pour les réglages ♩ Tempo)" data-min="40" data-max="240" data-step="1" data-fmt="bpm"></div><button class="tapb" type="button" title="Tape au moins 3 fois en rythme">Tap</button></div>
+      <div class="tempobar"><div class="slider" data-path="tempo" data-label="Tempo (pour les réglages ♩ Tempo)" data-min="40" data-max="240" data-step="1" data-fmt="bpm"></div><input class="bpmin" type="text" inputmode="decimal" maxlength="5" aria-label="Tempo en BPM (tape la valeur puis Entrée)" title="Tape le tempo puis Entrée (décimales possibles : 92,5)"><button class="tapb" type="button" title="Tape au moins 3 fois en rythme">Tap</button></div>
       <div class="fxgrid">
         <div class="fx" id="fx-vib">
           <div class="fx-head"><h3>Vibrato</h3><button class="toggle" data-path="vib.on" aria-label="Activer le vibrato"></button></div>
@@ -777,7 +779,7 @@ const FMT = {
   oct: v => (v>0?'+':'')+v.toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1})+' oct.',
   cents: v => (v>0?'+':'')+Math.round(v)+' cents',
   lfo: v => v.toLocaleString('fr-FR',{maximumFractionDigits:2})+' Hz',
-  bpm: v => Math.round(v)+' bpm',
+  bpm: v => (Math.round(v*10)/10).toLocaleString('fr-FR')+' bpm',
   modr: v => { const hz=v.toLocaleString('fr-FR',{maximumFractionDigits:2})+' Hz', bpm=v*60;
     if(v<0.5) return hz+' · 1 cycle en '+(1/v).toLocaleString('fr-FR',{maximumFractionDigits:1})+' s';
     if(bpm<=200) return hz+' · noires à '+Math.round(bpm);
@@ -827,6 +829,15 @@ document.querySelectorAll('.seg[data-path]').forEach(seg=>{
   const path=seg.dataset.path, btns=[...seg.querySelectorAll('button')];
   refreshers.push(()=>btns.forEach(b=>b.classList.toggle('on', b.dataset.val===getP(path))));
   btns.forEach(b=>b.addEventListener('click',()=>{ setP(path,b.dataset.val); btns.forEach(x=>x.classList.toggle('on',x===b)); onParam(path); }));
+});
+// tempo tapé au clavier (40 à 240, une décimale possible)
+const bpmTxt=v=>(Math.round(v*10)/10).toLocaleString('fr-FR');
+document.querySelectorAll('.bpmin').forEach(inp=>{
+  refreshers.push(()=>{ if(document.activeElement!==inp) inp.value=bpmTxt(P.tempo); });
+  const ok=()=>{ const v=parseFloat(inp.value.replace(',','.')); if(isFinite(v)){ P.tempo=Math.max(40,Math.min(240,Math.round(v*10)/10)); applySync(); } inp.value=bpmTxt(P.tempo); refreshAll(); };
+  inp.addEventListener('change',ok);
+  inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); inp.blur(); } else if(e.key==='Escape'){ inp.value=bpmTxt(P.tempo); inp.blur(); } });
+  inp.addEventListener('focus',()=>inp.select());
 });
 let taps=[];
 document.querySelectorAll('.tapb').forEach(b=>b.addEventListener('click',()=>{
