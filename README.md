@@ -54,6 +54,10 @@ Avec Chrome ou Edge (ordinateur) ou Chrome (Android), branche un clavier en USB 
 
 Le dossier [`plugin/`](plugin/) contient une version **VST3** du mini-synthé pour Cubase, Reason (12.5 et plus) et les autres logiciels de musique, ainsi qu'une version autonome. Première étape : oscillateur, bruit, filtre et ses enveloppes, ampli et son enveloppe, 9 sons de départ. GitHub la fabrique automatiquement (onglet **Actions**) ; le mode d'emploi est dans [`plugin/LISEZMOI.txt`](plugin/LISEZMOI.txt). Fabriqué avec JUCE ; contient le VST 3 SDK de Steinberg (licence MIT, voir [`plugin/LICENCES-TIERS.txt`](plugin/LICENCES-TIERS.txt)).
 
+## Effets calés sur le tempo
+
+Un réglage **Tempo** (avec **Tap**) se trouve dans les modules Effets et LFO. Le bouton **♩ Tempo**, à côté du temps du delay et de chaque vitesse (vibrato, phaser, flanger, chorus, trémolo, LFO), transforme le curseur en valeurs rythmiques : de la ronde (ou plusieurs mesures) à la triple croche, avec pointées et triolets. Les valeurs suivent le tempo et restent quand on change de son de départ.
+
 ## Licences
 
 - **Tout le projet** (code, textes, exercices, schémas, partitions) : © 2026 Mickael Le Van, **tous droits réservés** (voir [`LICENSE`](LICENSE)). Reproduction, diffusion et usage commercial interdits sans autorisation écrite de l’auteur. Les éléments de tiers cités restent sous leur propre licence.

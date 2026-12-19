@@ -60,6 +60,13 @@ main{max-width:1240px;margin:0 auto;padding:10px 14px 30px}
 
 /* curseurs */
 .slider{margin:9px 0}
+.syncb{margin-left:6px;background:none;border:1px solid var(--line);color:var(--muted);border-radius:6px;font:inherit;font-size:11px;padding:0 5px;line-height:17px;cursor:pointer;vertical-align:1px}
+.syncb.on{border-color:var(--fx);color:var(--fx);background:color-mix(in srgb,var(--fx) 15%,transparent)}
+.slider.synced input[type=range]{background-image:repeating-linear-gradient(90deg,transparent 0 calc(var(--tick) - 2px),rgba(255,255,255,.18) calc(var(--tick) - 2px) var(--tick))}
+.tempobar{display:flex;align-items:flex-end;gap:10px;margin:6px 0 2px}
+.tempobar .slider{flex:1;margin:0}
+.tapb{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;font:inherit;font-size:13px;padding:6px 12px;cursor:pointer;margin-bottom:1px}
+.tapb:active{border-color:var(--fx);color:var(--fx)}
 .sl-top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:3px}
 .sl-top output{font-family:var(--mono);color:var(--c);font-size:12px}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;margin:0;touch-action:pan-y}
@@ -371,7 +378,8 @@ footer{max-width:1240px;margin:0 auto;padding:0 18px;color:var(--muted);font-siz
         <button data-val="square"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 18 L2 6 L12 6 L12 18 L22 18 L22 6"/></svg>Carré</button>
         <button data-val="random"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 14 L6 14 L6 6 L10 6 L10 18 L14 18 L14 10 L18 10 L18 20 L22 20"/></svg>Hasard</button>
       </div>
-      <div class="slider" data-path="mod.rate" data-label="Vitesse" data-min="0.05" data-max="20" data-scale="log" data-fmt="modr"></div>
+      <div class="tempobar"><div class="slider" data-path="tempo" data-label="Tempo (pour les réglages ♩ Tempo)" data-min="40" data-max="240" data-step="1" data-fmt="bpm"></div><button class="tapb" type="button" title="Tape au moins 3 fois en rythme">Tap</button></div>
+      <div class="slider" data-path="mod.rate" data-sync="1" data-label="Vitesse" data-min="0.05" data-max="20" data-scale="log" data-fmt="modr"></div>
       <div class="slider" data-path="mod.depth" data-label="Profondeur" data-min="0" data-max="1" data-fmt="modd"></div>
       <details class="help"><summary>Comprendre</summary>
         <p><b>LFO</b> veut dire <i>Low Frequency Oscillator</i>, oscillateur basse fréquence. C'est un oscillateur comme le n° 1, mais si lent (moins de 20 vibrations par seconde) qu'on ne l'entend pas. On ne l'envoie pas vers la sortie : on le <b>branche sur un réglage</b>, qu'il fait monter et descendre tout seul, comme une main invisible qui tourne le bouton.</p>
@@ -390,10 +398,11 @@ footer{max-width:1240px;margin:0 auto;padding:0 18px;color:var(--muted);font-siz
     <section class="card wide" id="m-fx" style="--c:var(--fx)">
       <h2><span class="num">4</span> Effets</h2>
       <p class="sub">Le vibrato agit sur l'oscillateur ; les autres transforment le son déjà fabriqué, dans cet ordre : saturation → phaser → flanger → chorus → trémolo → delay. Touche un nom pour ouvrir ou fermer son volet.</p>
+      <div class="tempobar"><div class="slider" data-path="tempo" data-label="Tempo (pour les réglages ♩ Tempo)" data-min="40" data-max="240" data-step="1" data-fmt="bpm"></div><button class="tapb" type="button" title="Tape au moins 3 fois en rythme">Tap</button></div>
       <div class="fxgrid">
         <div class="fx" id="fx-vib">
           <div class="fx-head"><h3>Vibrato</h3><button class="toggle" data-path="vib.on" aria-label="Activer le vibrato"></button></div>
-          <div class="slider" data-path="vib.rate" data-label="Vitesse" data-min="0.5" data-max="12" data-scale="log" data-fmt="lfo"></div>
+          <div class="slider" data-path="vib.rate" data-sync="1" data-label="Vitesse" data-min="0.5" data-max="12" data-scale="log" data-fmt="lfo"></div>
           <div class="slider" data-path="vib.depth" data-label="Profondeur" data-min="0" data-max="100" data-step="1" data-fmt="cents"></div>
           <details class="help"><summary>Comprendre</summary>
             <p>La <b>hauteur</b> de la note monte et descend légèrement, comme chez un chanteur ou un violoniste. C'est l'oscillateur lui-même qui est modulé, par un second oscillateur très lent qu'on n'entend pas : un <b>LFO</b> (oscillateur basse fréquence). La vitesse dit combien d'ondulations par seconde, la profondeur de combien la note bouge (100 cents = un demi-ton).</p>
@@ -409,7 +418,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 18px;color:var(--muted);font-siz
         </div>
         <div class="fx" id="fx-pha">
           <div class="fx-head"><h3>Phaser</h3><button class="toggle" data-path="phaser.on" aria-label="Activer le phaser"></button></div>
-          <div class="slider" data-path="phaser.rate" data-label="Vitesse" data-min="0.05" data-max="6" data-scale="log" data-fmt="lfo"></div>
+          <div class="slider" data-path="phaser.rate" data-sync="1" data-label="Vitesse" data-min="0.05" data-max="6" data-scale="log" data-fmt="lfo"></div>
           <div class="slider" data-path="phaser.depth" data-label="Profondeur" data-min="0" data-max="1" data-fmt="pct"></div>
           <div class="slider" data-path="phaser.fb" data-label="Réinjection" data-min="0" data-max="1" data-fmt="pct"></div>
           <details class="help"><summary>Comprendre</summary>
@@ -418,7 +427,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 18px;color:var(--muted);font-siz
         </div>
         <div class="fx" id="fx-fla">
           <div class="fx-head"><h3>Flanger</h3><button class="toggle" data-path="flanger.on" aria-label="Activer le flanger"></button></div>
-          <div class="slider" data-path="flanger.rate" data-label="Vitesse" data-min="0.05" data-max="5" data-scale="log" data-fmt="lfo"></div>
+          <div class="slider" data-path="flanger.rate" data-sync="1" data-label="Vitesse" data-min="0.05" data-max="5" data-scale="log" data-fmt="lfo"></div>
           <div class="slider" data-path="flanger.depth" data-label="Profondeur" data-min="0" data-max="1" data-fmt="pct"></div>
           <div class="slider" data-path="flanger.fb" data-label="Réinjection" data-min="0" data-max="1" data-fmt="pct"></div>
           <details class="help"><summary>Comprendre</summary>
@@ -427,7 +436,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 18px;color:var(--muted);font-siz
         </div>
         <div class="fx" id="fx-cho">
           <div class="fx-head"><h3>Chorus</h3><button class="toggle" data-path="chorus.on" aria-label="Activer le chorus"></button></div>
-          <div class="slider" data-path="chorus.rate" data-label="Vitesse" data-min="0.05" data-max="6" data-scale="log" data-fmt="lfo"></div>
+          <div class="slider" data-path="chorus.rate" data-sync="1" data-label="Vitesse" data-min="0.05" data-max="6" data-scale="log" data-fmt="lfo"></div>
           <div class="slider" data-path="chorus.depth" data-label="Profondeur" data-min="0" data-max="1" data-fmt="pct"></div>
           <div class="slider" data-path="chorus.mix" data-label="Dosage" data-min="0" data-max="1" data-fmt="pct"></div>
           <details class="help"><summary>Comprendre</summary>
@@ -436,7 +445,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 18px;color:var(--muted);font-siz
         </div>
         <div class="fx" id="fx-tre">
           <div class="fx-head"><h3>Trémolo</h3><button class="toggle" data-path="trem.on" aria-label="Activer le trémolo"></button></div>
-          <div class="slider" data-path="trem.rate" data-label="Vitesse" data-min="0.5" data-max="15" data-scale="log" data-fmt="lfo"></div>
+          <div class="slider" data-path="trem.rate" data-sync="1" data-label="Vitesse" data-min="0.5" data-max="15" data-scale="log" data-fmt="lfo"></div>
           <div class="slider" data-path="trem.depth" data-label="Profondeur" data-min="0" data-max="1" data-fmt="pct"></div>
           <details class="help"><summary>Comprendre</summary>
             <p>Le <b>volume</b> monte et descend régulièrement : le son palpite, comme sur un vieil ampli de guitare. À ne pas confondre : le <b>vibrato</b> fait bouger la <b>hauteur</b>, le <b>trémolo</b> le <b>volume</b>. (Sur certaines guitares, le levier appelé « tremolo » fait en réalité du vibrato !) Regarde la forme d'onde grandir et rapetisser.</p>
@@ -444,11 +453,12 @@ footer{max-width:1240px;margin:0 auto;padding:0 18px;color:var(--muted);font-siz
         </div>
         <div class="fx" id="fx-del">
           <div class="fx-head"><h3>Delay (écho)</h3><button class="toggle" data-path="delay.on" aria-label="Activer le delay"></button></div>
-          <div class="slider" data-path="delay.time" data-label="Temps" data-min="0.03" data-max="1.5" data-scale="log" data-fmt="s"></div>
+          <div class="slider" data-path="delay.time" data-sync="1" data-label="Temps" data-min="0.03" data-max="1.5" data-scale="log" data-fmt="s"></div>
           <div class="slider" data-path="delay.fb" data-label="Réinjection (répétitions)" data-min="0" data-max="0.9" data-fmt="pct"></div>
           <div class="slider" data-path="delay.mix" data-label="Dosage" data-min="0" data-max="1" data-fmt="pct"></div>
           <details class="help"><summary>Comprendre</summary>
             <p>Le son est <b>répété</b> après un certain temps, comme un écho en montagne. La <b>réinjection</b> renvoie l'écho dans l'écho : plus elle est forte, plus il y a de répétitions. Avec un temps très court (moins de 50 ms), on n'entend plus d'écho mais un son « métallique ». Bouge le temps pendant que l'écho sonne : la hauteur glisse !</p>
+            <p><b>♩ Tempo</b> : le temps d'écho devient une <b>valeur rythmique</b>, calée sur le tempo. Une noire dure 60 ÷ tempo secondes : à 120, une noire = 0,5 s, une croche = 250 ms, une croche pointée = 375 ms. Une croche pointée sur un jeu en croches donne l'écho « galopant » des guitaristes de rock. Le bouton ♩ Tempo existe aussi sur toutes les vitesses d'effets et sur le LFO : on parle alors en allers-retours par noire, par mesure…</p>
           </details>
         </div>
       </div>
@@ -484,7 +494,7 @@ const DEFAULT = {
   flanger:{on:false, rate:0.25, depth:0.6, fb:0.6},
   trem:{on:false, rate:5, depth:0.6},
   mod:{dest:'none', wave:'sine', rate:2, depth:0.5},
-  master:0.7,
+  master:0.7, tempo:100, sync:{},
   ui:{scope:'wave'}
 };
 const clone = o => JSON.parse(JSON.stringify(o));
@@ -767,6 +777,7 @@ const FMT = {
   oct: v => (v>0?'+':'')+v.toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1})+' oct.',
   cents: v => (v>0?'+':'')+Math.round(v)+' cents',
   lfo: v => v.toLocaleString('fr-FR',{maximumFractionDigits:2})+' Hz',
+  bpm: v => Math.round(v)+' bpm',
   modr: v => { const hz=v.toLocaleString('fr-FR',{maximumFractionDigits:2})+' Hz', bpm=v*60;
     if(v<0.5) return hz+' · 1 cycle en '+(1/v).toLocaleString('fr-FR',{maximumFractionDigits:1})+' s';
     if(bpm<=200) return hz+' · noires à '+Math.round(bpm);
@@ -778,6 +789,17 @@ const FMT = {
     return Math.round(v*100)+' %'; },
 };
 const refreshers=[];
+/* --- valeurs rythmiques calées sur le tempo (b = durée en temps de noire) --- */
+const DIVS=[['4m','4 mesures',16],['2m','2 mesures',8],['1m','Ronde (1 mesure)',4],['2.','Blanche pointée',3],['2','Blanche',2],['4.','Noire pointée',1.5],
+  ['4','Noire',1],['4t','Triolet de noires',2/3],['8.','Croche pointée',0.75],['8','Croche',0.5],['8t','Triolet de croches',1/3],['16','Double croche',0.25],['16t','Triolet de doubles',1/6],['32','Triple croche',0.125]];
+const DIV=Object.fromEntries(DIVS.map(([id,n,b])=>[id,{n,b}]));
+const DIVLIST={ time:['2','4.','4','4t','8.','8','8t','16','16t','32'], rate:['4m','2m','1m','2.','2','4.','4','4t','8.','8','8t','16','16t','32'] };
+const divKind=path=>path.endsWith('.time')?'time':'rate';
+// temps du delay en secondes (2 s au plus) ; vitesse d'un effet en hertz = allers-retours par seconde
+const divValue=(id,path)=>{ const sec=DIV[id].b*60/P.tempo; return divKind(path)==='time' ? Math.min(2,sec) : 1/sec; };
+function nearestDiv(path){ const v=getP(path), L=DIVLIST[divKind(path)]; let best=L[0], e=Infinity;
+  L.forEach(id=>{ const d=Math.abs(Math.log(divValue(id,path)/v)); if(d<e){ e=d; best=id; } }); return best; }
+function applySync(){ Object.keys(P.sync).forEach(path=>{ setP(path,divValue(P.sync[path],path)); onParam(path); }); refreshAll(); }
 document.querySelectorAll('.slider').forEach(el=>{
   const d=el.dataset, min=+d.min, max=+d.max, log=d.scale==='log', step=d.step?+d.step:0;
   const toV=x=>{ let v=log? min*Math.pow(max/min,x) : min+(max-min)*x; if(step) v=Math.round(v/step)*step; return +v.toFixed(5); };
@@ -785,14 +807,32 @@ document.querySelectorAll('.slider').forEach(el=>{
   el.innerHTML=`<div class="sl-top"><span>${d.label}</span><output></output></div><input type="range" min="0" max="1000" step="1" aria-label="${d.label}">`;
   const inp=el.querySelector('input'), out=el.querySelector('output');
   const paint=()=>inp.style.setProperty('--p',(inp.value/10)+'%');
-  refreshers.push(()=>{ const v=getP(d.path); inp.value=Math.round(Math.min(1,Math.max(0,toX(v)))*1000); out.textContent=FMT[d.fmt](v); paint(); });
-  inp.addEventListener('input',()=>{ const v=toV(inp.value/1000); setP(d.path,v); out.textContent=FMT[d.fmt](v); paint(); onParam(d.path); });
+  if(d.sync){ // bouton « ♩ Tempo » : le curseur passe alors par crans sur des valeurs rythmiques
+    const L=DIVLIST[divKind(d.path)], sb=document.createElement('button'); sb.type='button'; sb.className='syncb'; sb.textContent='♩ Tempo';
+    sb.title='Caler sur le tempo (valeur rythmique)'; el.querySelector('.sl-top span').appendChild(sb);
+    sb.addEventListener('click',e=>{ e.stopPropagation(); startAudio();
+      if(P.sync[d.path]) delete P.sync[d.path]; else { P.sync[d.path]=nearestDiv(d.path); setP(d.path,divValue(P.sync[d.path],d.path)); }
+      refreshAll(); onParam(d.path); });
+    refreshers.push(()=>{ const id=P.sync[d.path], on=!!id; sb.classList.toggle('on',on); sb.setAttribute('aria-pressed',on); el.classList.toggle('synced',on);
+      el.style.setProperty('--tick',(100/(L.length-1))+'%');
+      if(on){ const v=getP(d.path); inp.value=Math.round(L.indexOf(id)/(L.length-1)*1000); out.textContent=DIV[id].n+' · '+(divKind(d.path)==='time'?FMT.s(v):FMT.lfo(v)); paint(); } });
+  }
+  refreshers.push(()=>{ if(d.sync&&P.sync[d.path]) return; const v=getP(d.path); inp.value=Math.round(Math.min(1,Math.max(0,toX(v)))*1000); out.textContent=FMT[d.fmt](v); paint(); });
+  inp.addEventListener('input',()=>{
+    if(d.sync&&P.sync[d.path]){ const L=DIVLIST[divKind(d.path)], id=L[Math.round(inp.value/1000*(L.length-1))];
+      P.sync[d.path]=id; const v=divValue(id,d.path); setP(d.path,v); out.textContent=DIV[id].n+' · '+(divKind(d.path)==='time'?FMT.s(v):FMT.lfo(v)); paint(); onParam(d.path); return; }
+    const v=toV(inp.value/1000); setP(d.path,v); out.textContent=FMT[d.fmt](v); paint(); onParam(d.path); });
 });
 document.querySelectorAll('.seg[data-path]').forEach(seg=>{
   const path=seg.dataset.path, btns=[...seg.querySelectorAll('button')];
   refreshers.push(()=>btns.forEach(b=>b.classList.toggle('on', b.dataset.val===getP(path))));
   btns.forEach(b=>b.addEventListener('click',()=>{ setP(path,b.dataset.val); btns.forEach(x=>x.classList.toggle('on',x===b)); onParam(path); }));
 });
+let taps=[];
+document.querySelectorAll('.tapb').forEach(b=>b.addEventListener('click',()=>{
+  const t=performance.now(); taps=taps.filter(x=>t-x<2500); taps.push(t);
+  if(taps.length>=3){ const iv=(taps[taps.length-1]-taps[0])/(taps.length-1); P.tempo=Math.max(40,Math.min(240,Math.round(60000/iv))); applySync(); }
+}));
 document.querySelectorAll('.toggle').forEach(t=>{
   const path=t.dataset.path;
   refreshers.push(()=>{ const on=getP(path); t.setAttribute('aria-pressed',on); t.closest('.fx').classList.toggle('disabled',!on); });
@@ -815,6 +855,7 @@ function updateFlow(){
   document.getElementById('ch-lfo-s').textContent = {none:'non branché', filt:'→ filtre', pitch:'→ hauteur', vol:'→ volume'}[P.mod.dest];
 }
 function onParam(path){
+  if(path==='tempo'){ applySync(); return; }
   if(/^(sat|chorus|delay|master|vib|phaser|flanger|trem|mod)/.test(path)) updateFX();
   if(path==='mod.dest') refreshers.forEach(f=>f());
   else if(!path.startsWith('ui')) liveVoices(path);
@@ -895,8 +936,9 @@ const pbox=document.getElementById('presets'), pdesc=document.getElementById('pd
 PRESETS.forEach((pr,i)=>{
   const b=document.createElement('button'); b.className='pbtn'; b.textContent=pr.name;
   b.addEventListener('click',()=>{
-    const scope=P.ui.scope, vol=P.master;
-    Object.assign(P, deepMerge(clone(DEFAULT), clone(pr.p))); P.ui.scope=scope; P.master=vol;
+    const scope=P.ui.scope, vol=P.master, tempo=P.tempo, sync=P.sync;
+    Object.assign(P, deepMerge(clone(DEFAULT), clone(pr.p))); P.ui.scope=scope; P.master=vol; P.tempo=tempo; P.sync=sync;
+    Object.keys(P.sync).forEach(path=>setP(path,divValue(P.sync[path],path)));
     drawWave=makeDrawWave(); refreshAll(); updateFX();
     if(started) document.querySelectorAll('.fx').forEach(fx=>{ if(getP(fx.querySelector('.toggle').dataset.path)) setFold(fx,false); });
     ['wave','detune','oscLevel','noiseLevel','filt.type','filt.cutoff','filt.res'].forEach(liveVoices);
